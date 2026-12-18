@@ -4,7 +4,7 @@
       <!-- Dark left panel -->
       <div class="cs-info" appScrollReveal>
         <div class="section-eyebrow">
-          <span class="eyebrow-index">03 / 09</span>
+          <span class="eyebrow-index">03 / 08</span>
           <span class="eyebrow-label">Case Study</span>
         </div>
 
@@ -27,20 +27,45 @@
           </div>
         </div>
 
-        <p class="cs-summary">{{ study.summary }}</p>
+        <div class="cs-story">
+          <div>
+            <span class="meta-label">Problem</span>
+            <p class="cs-summary">{{ study.problem }}</p>
+          </div>
+          <div>
+            <span class="meta-label">What I did</span>
+            <p class="cs-summary">{{ study.solution }}</p>
+          </div>
+          <div>
+            <span class="meta-label">Result</span>
+            <p class="cs-summary">{{ study.result }}</p>
+          </div>
+        </div>
+
+        <div class="cs-metrics">
+          @for (m of study.metrics; track m.label) {
+            <div>
+              <span class="metric-value">{{ m.value }}</span>
+              <span class="metric-label">{{ m.label }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="cs-links">
+          @for (l of study.links; track l.url) {
+            <a class="cs-link" [href]="l.url" target="_blank" rel="noopener noreferrer">{{ l.label }} ↗</a>
+          }
+        </div>
       </div>
 
       <!-- Right visual -->
       <div class="cs-visual" appScrollReveal>
-        <!-- TODO: swap for a real product screenshot / dashboard photo -->
         <div class="device-frame laptop">
-          <div class="device-screen">
-            <div class="mock-bar" style="width: 60%"></div>
-            <div class="mock-bar" style="width: 85%"></div>
-            <div class="mock-bar" style="width: 40%"></div>
-          </div>
+          <img [src]="study.laptopImage.src" [alt]="study.laptopImage.alt" loading="lazy" />
         </div>
-        <div class="device-frame phone"></div>
+        <div class="device-frame phone">
+          <img [src]="study.phoneImage.src" [alt]="study.phoneImage.alt" loading="lazy" />
+        </div>
       </div>
     </div>
   </div>

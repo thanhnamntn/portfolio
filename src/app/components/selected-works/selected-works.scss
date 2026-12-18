@@ -27,8 +27,13 @@
 }
 
 .carousel-controls {
-  display: flex;
+  display: none;
   gap: 0.5rem;
+
+  /* Arrows only make sense while the cards form a horizontal carousel */
+  @media (max-width: 900px) {
+    display: flex;
+  }
 }
 
 .arrow-btn {
@@ -58,6 +63,7 @@
   &::-webkit-scrollbar { display: none; }
 
   @media (max-width: 900px) {
+    grid-template-columns: none;
     grid-auto-flow: column;
     grid-auto-columns: 85%;
   }
@@ -78,6 +84,15 @@
   aspect-ratio: 16 / 11;
   background: linear-gradient(135deg, rgba(36, 81, 255, 0.12), rgba(29, 78, 216, 0.05));
   border-bottom: 1px solid var(--border);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    display: block;
+  }
 }
 
 .work-body {
@@ -124,6 +139,11 @@
 
 .view-all {
   align-self: flex-end;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -133,4 +153,148 @@
   transition: gap 0.2s;
 
   &:hover { gap: 0.6rem; }
+}
+
+.work-card {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(17, 17, 17, 0.5);
+  animation: backdrop-in 0.3s ease both;
+}
+
+.modal {
+  position: relative;
+  width: min(560px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  border-radius: 14px 0 0 14px;
+  box-shadow: -24px 0 60px rgba(17, 17, 17, 0.25);
+  animation: drawer-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @media (max-width: 600px) { border-radius: 0; }
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal, .modal-backdrop { animation: none; }
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:focus-visible { outline: 2px solid var(--text); }
+}
+
+.modal-thumb {
+  min-height: 120px;
+  img { width: 100%; height: auto; max-height: 520px; object-fit: contain; display: block; }
+  &:not(:has(img)) { aspect-ratio: 16 / 7; }
+  background: linear-gradient(135deg, rgba(36, 81, 255, 0.12), rgba(29, 78, 216, 0.05));
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-body {
+  padding: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.modal-title { font-size: 1.5rem; font-weight: 700; }
+
+.modal-desc {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.modal-sub {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.modal-list {
+  list-style: disc;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.modal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.modal-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg-elevated);
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  &:hover { opacity: 0.85; }
+  &:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+}
+
+/* Placeholder thumbnail: soft per-project tint with the project's initial */
+.work-thumb,
+.modal-thumb {
+  &:not(:has(img)) {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, hsl(var(--hue, 220) 70% 92%), hsl(var(--hue, 220) 60% 97%));
+  }
+}
+
+.thumb-initial {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3rem, 8vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--hue, 220) 35% 42%);
+  user-select: none;
 }

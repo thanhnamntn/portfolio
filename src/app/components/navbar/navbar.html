@@ -6,16 +6,37 @@
        class="text-sm font-bold tracking-tight">
       NGUYEN THANH NAM
     </a>
-    <nav class="hidden items-center gap-8 md:flex">
+    <nav class="hidden items-center gap-8 md:flex"
+         aria-label="Primary">
       @for (item of links; track item.label) {
-      <a class="text-xs font-medium text-black/60 transition hover:text-black">
+      <a [href]="item.href"
+         (click)="$event.preventDefault(); navigate(item.href)"
+         class="text-xs font-medium text-black/60 transition hover:text-black">
         {{ item.label }}
       </a>
       }
     </nav>
     <!-- Mobile -->
-    <button class="text-xs font-medium md:hidden">
-      MENU
+    <button type="button"
+            class="text-xs font-medium md:hidden"
+            aria-controls="mobile-menu"
+            [attr.aria-expanded]="menuOpen()"
+            (click)="toggleMenu()">
+      {{ menuOpen() ? 'CLOSE' : 'MENU' }}
     </button>
   </div>
+
+  @if (menuOpen()) {
+  <nav id="mobile-menu"
+       class="border-t border-black/10 bg-[#f5f5f2] px-6 py-2 md:hidden"
+       aria-label="Mobile">
+    @for (item of links; track item.label) {
+    <a [href]="item.href"
+       (click)="$event.preventDefault(); navigate(item.href)"
+       class="block py-3 text-sm font-medium text-black/70 transition hover:text-black">
+      {{ item.label }}
+    </a>
+    }
+  </nav>
+  }
 </header>

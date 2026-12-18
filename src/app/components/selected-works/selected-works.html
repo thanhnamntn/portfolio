@@ -2,7 +2,7 @@
   <div class="container">
     <div class="section-shell">
       <div class="section-eyebrow" appScrollReveal>
-        <span class="eyebrow-index">02 / 09</span>
+        <span class="eyebrow-index">02 / 08</span>
         <span class="eyebrow-label">Selected Works</span>
       </div>
 
@@ -27,13 +27,27 @@
         </div>
 
         <div class="works-row" #row>
-          @for (work of works; track work.name; let i = $index) {
-            <div class="work-card glass-card" appScrollReveal>
-              <!-- TODO: swap for a real product screenshot -->
-              <div class="work-thumb"></div>
+          @for (work of works(); track work.name + work.platform; let i = $index) {
+            <div
+              class="work-card glass-card"
+              appScrollReveal
+              role="button"
+              tabindex="0"
+              [attr.aria-label]="'View details: ' + work.name"
+              (click)="open(work, $event)"
+              (keydown.enter)="open(work, $event)"
+              (keydown.space)="$event.preventDefault(); open(work, $event)"
+            >
+              <div class="work-thumb" [style.--hue]="hue(work.name)">
+                @if (work.image) {
+                  <img [src]="work.image" [alt]="work.imageAlt" [style.object-position]="work.imagePosition" loading="lazy" />
+                } @else {
+                  <span class="thumb-initial" aria-hidden="true">{{ initial(work.name) }}</span>
+                }
+              </div>
 
               <div class="work-body">
-                <span class="work-index">0{{ i + 1 }}</span>
+                <span class="work-index">{{ (i + 1).toString().padStart(2, '0') }} · {{ work.platform === 'web' ? 'Web' : 'Mobile' }}</span>
                 <h3 class="work-name">{{ work.name }}</h3>
                 <p class="work-category">{{ work.category }}</p>
 
@@ -47,13 +61,64 @@
           }
         </div>
 
-        <a href="#case-study" class="view-all">
-          View All Projects
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+        <button type="button" class="view-all" (click)="toggleAll()" [attr.aria-expanded]="showAll()">
+          {{ showAll() ? 'Show Less' : 'View All Projects' }}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" [style.transform]="showAll() ? 'rotate(-90deg)' : 'rotate(90deg)'">
             <path d="M5 12h14M12 5l7 7-7 7"/>
           </svg>
-        </a>
+        </button>
       </div>
     </div>
   </div>
 </section>
+
+@if (selected(); as w) {
+  <div class="modal-backdrop" (click)="close()">
+    <div
+      class="modal glass-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="work-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <button id="work-modal-close" class="modal-close" (click)="close()" aria-label="Close details">×</button>
+
+      <div class="modal-thumb" [style.--hue]="hue(w.name)">
+        @if (w.image) {
+          <img [src]="w.image" [alt]="w.imageAlt" />
+        } @else {
+          <span class="thumb-initial" aria-hidden="true">{{ initial(w.name) }}</span>
+        }
+      </div>
+
+      <div class="modal-body">
+        <span class="work-index">{{ w.platform === 'web' ? 'Web' : 'Mobile' }} · {{ w.role }}</span>
+        <h3 id="work-modal-title" class="modal-title">{{ w.name }}</h3>
+        <p class="work-category">{{ w.category }}</p>
+        <p class="modal-desc">{{ w.description }}</p>
+
+        @if (w.links; as links) {
+          <div class="modal-links">
+            @for (l of links; track l.url) {
+              <a class="modal-link" [href]="l.url" target="_blank" rel="noopener noreferrer">{{ l.label }} ↗</a>
+            }
+          </div>
+        }
+
+        <h4 class="modal-sub">Highlights</h4>
+        <ul class="modal-list">
+          @for (h of w.highlights; track h) {
+            <li>{{ h }}</li>
+          }
+        </ul>
+
+        <h4 class="modal-sub">Tech</h4>
+        <div class="tech-stack">
+          @for (t of w.tech; track t) {
+            <span class="tech-tag">{{ t }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

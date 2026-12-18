@@ -29,6 +29,11 @@ export class NavbarComponent {
     }
   }
 
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.menuOpen.set(false);
+  }
+
   navigate(href: string) {
     if (isPlatformBrowser(this.platformId)) {
       const el = document.querySelector(href);
